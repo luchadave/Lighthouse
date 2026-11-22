@@ -168,12 +168,8 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
 {/if}
 
       <div class="article-content">
-        {#each article.content.split(/\n\s*\n/) as paragraph}
-          {#if paragraph.trim()}
-            <p>{paragraph.trim()}</p>
-          {/if}
-        {/each}
-      </div>
+  {@html article.content}
+</div>
 
       <footer>
         <a
@@ -245,9 +241,114 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
     overflow-wrap: anywhere;
   }
 
-  .article-content p {
-    margin-bottom: 1.5em;
-  }
+/* RSS article content */
+
+.article-content :global(p) {
+  margin: 0 0 1.5em;
+}
+
+.article-content :global(h1),
+.article-content :global(h2),
+.article-content :global(h3),
+.article-content :global(h4) {
+  color: #f5f5f5;
+  font-family: Manrope, sans-serif;
+  line-height: 1.35;
+  margin: 1.8em 0 0.7em;
+}
+
+.article-content :global(h2) {
+  font-size: 1.6rem;
+}
+
+.article-content :global(h3) {
+  font-size: 1.3rem;
+}
+
+.article-content :global(a) {
+  color: #f472b6;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-content :global(a:hover) {
+  color: #f9a8d4;
+}
+
+.article-content :global(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5em auto;
+  border-radius: 8px;
+}
+
+.article-content :global(figure) {
+  margin: 2em 0;
+}
+
+.article-content :global(figcaption) {
+  color: #a3a3a3;
+  font-family: Manrope, sans-serif;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.article-content :global(ul),
+.article-content :global(ol) {
+  margin: 0 0 1.5em;
+  padding-left: 1.75em;
+}
+
+.article-content :global(li) {
+  margin-bottom: 0.5em;
+}
+
+.article-content :global(blockquote) {
+  margin: 2em 0;
+  padding: 0.5em 1.5em;
+  border-left: 3px solid #f472b6;
+  background: #171717;
+  color: #d4d4d4;
+  font-style: italic;
+}
+
+.article-content :global(pre) {
+  padding: 1.25em;
+  background: #171717;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.article-content :global(code) {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9em;
+}
+
+.article-content :global(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+}
+
+.article-content :global(th),
+.article-content :global(td) {
+  padding: 10px 14px;
+  border: 1px solid #333333;
+}
+
+.article-content :global(th) {
+  background: #171717;
+}
+
+.article-content :global(hr) {
+  border: 0;
+  border-top: 1px solid #333333;
+  margin: 2.5em 0;
+}
 
   footer {
     margin-top: 48px;
