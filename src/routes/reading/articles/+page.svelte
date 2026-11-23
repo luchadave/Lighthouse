@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+import { onMount } from 'svelte';
+import { RefreshCw } from '@lucide/svelte';
 
   type Article = {
     id: number;
@@ -17,6 +18,9 @@
   let articles: Article[] = $state([]);
   let loading = $state(true);
   let error = $state('');
+  let refreshing = $state(false);
+let refreshMessage = $state('');
+let refreshError = $state('');
 
   function articleDate(article: Article): string {
     const timestamp = article.published ?? article.fetched_at;
@@ -34,34 +38,95 @@
     return document.body.textContent?.trim() ?? '';
   }
 
-  onMount(async () => {
-    try {
-      const response = await fetch('/api/reading/articles');
+  async function loadArticles() {
+  try {
+    const response = await fetch('/api/reading/articles');
 
-      if (!response.ok) {
-        error = 'Unable to load articles.';
-        return;
-      }
-
-      const data = await response.json();
-      articles = data.articles;
-    } catch {
-      error = 'Unable to connect to Lighthouse.';
-    } finally {
-      loading = false;
+    if (!response.ok) {
+      error = 'Unable to load articles.';
+      return;
     }
-  });
-</script>
 
+    const data = await response.json();
+    articles = data.articles;
+    error = '';
+  } catch {
+    error = 'Unable to connect to Lighthouse.';
+  } finally {
+    loading = false;
+  }
+}
+
+async function refreshArticles() {
+  if (refreshing) return;
+
+  refreshing = true;
+  refreshMessage = '';
+  refreshError = '';
+
+  try {
+    const response = await fetch('/api/reading/refresh', {
+      method: 'POST'
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      refreshError = data.error || 'Unable to refresh feeds.';
+      return;
+    }
+
+    await loadArticles();
+
+    refreshMessage = data.failed > 0
+      ? `Checked ${data.refreshed} feeds. ${data.failed} reported errors.`
+      : `Checked ${data.refreshed} feeds. Articles are up to date.`;
+  } catch {
+    refreshError = 'Unable to connect to Lighthouse.';
+  } finally {
+    refreshing = false;
+  }
+}
+
+onMount(() => {
+  loadArticles();
+});
+</script>
 <svelte:head>
   <title>All Articles — Lighthouse</title>
 </svelte:head>
 
 <main class="reading-page">
   <header>
+  <div class="articles-heading">
     <h1>All Articles</h1>
-    <p>Latest stories from your RSS subscriptions.</p>
-  </header>
+
+    <button
+      type="button"
+      class="refresh-button"
+      disabled={refreshing}
+      onclick={refreshArticles}
+      title="Refresh RSS feeds"
+      aria-label="Refresh RSS feeds"
+    >
+      <RefreshCw
+        size={19}
+        strokeWidth={1.8}
+        class={refreshing ? 'spinning' : ''}
+      />
+    </button>
+  </div>
+
+  <p>Latest stories from your RSS subscriptions.</p>
+
+  {#if refreshing}
+    <p class="refresh-status" role="status">Refreshing feeds…</p>
+  {:else if refreshMessage}
+    <p class="refresh-status" role="status">{refreshMessage}</p>
+  {:else if refreshError}
+    <p class="error" role="alert">{refreshError}</p>
+  {/if}
+</header>
 
   {#if loading}
     <p>Loading articles…</p>
@@ -176,4 +241,61 @@
   .error {
     color: #fda4af;
   }
+
+.articles-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.articles-heading h1 {
+  margin: 0;
+}
+
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  color: #f472b6;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: #302530;
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.refresh-button:focus-visible {
+  outline: 2px solid #f472b6;
+  outline-offset: 3px;
+}
+
+.refresh-button :global(.spinning) {
+  animation: refresh-spin 1s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refresh-status {
+  margin-top: 12px;
+  color: #c084fc;
+  font-size: 0.85rem;
+}
+
 </style>

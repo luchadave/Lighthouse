@@ -16,7 +16,7 @@ CREATE INDEX IF NOT EXISTS articles_feed_read ON articles(feed_id,read);
 CREATE INDEX IF NOT EXISTS articles_saved ON articles(saved);
 `);
 export const RETENTION = 3 * 24 * 3600 * 1000;
-export const INTERVAL = 6 * 3600 * 1000;
+export const INTERVAL = 1 * 3600 * 1000;
 export function cleanup(now = Date.now()) {
   db.prepare('DELETE FROM articles WHERE saved=0 AND fetched_at < ?').run(now - RETENTION);
   db.prepare('DELETE FROM sessions WHERE expires < ?').run(now);
