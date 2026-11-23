@@ -6,6 +6,7 @@
   import LighthouseSidebar from '#lib/components/lighthouse/LighthouseSidebar.svelte';
   import ProfileSummary from '#lib/components/lighthouse/ProfileSummary.svelte';
   import ReadLaterPanel from '#lib/components/lighthouse/ReadLaterPanel.svelte';
+  import { notificationState } from '#lib/state/notifications.svelte.js';
 
   let { data, children }: LayoutProps = $props();
 
@@ -21,10 +22,10 @@
 
 <div class="lighthouse-shell">
     <LighthouseSidebar
-      account={data.account}
-      activeNav=""
-      hasNewNotifications={false}
-    />
+  account={data.account}
+  activeNav=""
+  hasNewNotifications={notificationState.hasNew}
+/>
 
     <main class="lighthouse-main">
       {@render children()}

@@ -52,8 +52,8 @@ type HolloNotification = {
   emoji_url?: string;
 };
 
-type HolloFollowRequest = {
-  id: string;
+type HolloFollowRequest = HolloNotification['account'] & {
+  created_at?: string;
 };
 
 export const load: PageServerLoad = async ({
@@ -147,13 +147,38 @@ export const load: PageServerLoad = async ({
   const followRequests = (await followRequestsResponse.json()) as HolloFollowRequest[];
 
   const pendingFollowRequestIds = new Set(
-    followRequests.map(request => request.id)
-  );
+  followRequests.map((request) => request.id)
+);
 
-  const filteredNotifications = notifications.filter(notification =>
+const filteredNotifications = notifications.filter(
+  (notification) =>
     notification.type !== 'follow_request' ||
     pendingFollowRequestIds.has(notification.account.id)
-  );
+);
+
+const existingFollowRequestIds = new Set(
+  filteredNotifications
+    .filter((notification) => notification.type === 'follow_request')
+    .map((notification) => notification.account.id)
+);
+
+const missingFollowRequests: HolloNotification[] = followRequests
+  .filter((request) => !existingFollowRequestIds.has(request.id))
+  .map((request) => ({
+    id: `pending-follow-${request.id}`,
+    type: 'follow_request',
+    created_at: request.created_at ?? '1970-01-01T00:00:00.000Z',
+    account: {
+      id: request.id,
+      username: request.username,
+      acct: request.acct,
+      display_name: request.display_name,
+      avatar: request.avatar,
+      url: request.url
+    }
+  }));
+
+filteredNotifications.unshift(...missingFollowRequests);
 
   const posts = statuses.map(status =>
     mapStatus(status, profile.id)

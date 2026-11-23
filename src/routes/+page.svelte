@@ -1,12 +1,13 @@
 <script lang="ts">
   import ProfilePreview from '../lib/components/lighthouse/ProfilePreview.svelte';
   import { cleanUrl } from '../lib/utils/cleanUrl';
-import ReadLaterPanel from '#lib/components/lighthouse/ReadLaterPanel.svelte';
-import ProfileSummary from '#lib/components/lighthouse/ProfileSummary.svelte';
+  import ReadLaterPanel from '#lib/components/lighthouse/ReadLaterPanel.svelte';
+  import ProfileSummary from '#lib/components/lighthouse/ProfileSummary.svelte';
   import { onMount } from 'svelte';
   import hljs from 'highlight.js/lib/common';
   import 'highlight.js/styles/github-dark.css';
   import { invalidateAll } from '$app/navigation';
+import { notificationState } from '#lib/state/notifications.svelte.js';
   import {
     House,
     Search,
@@ -253,6 +254,9 @@ let hashtagTimelineError = $state('');
   let timelineError = $state('');
   let notifications = $state<Notification[]>([]);
   let hasNewNotifications = $state(false);
+  $effect(() => {
+  notificationState.hasNew = hasNewNotifications;
+});
   let processingFollowRequests = $state<string[]>([]);
   let processingAccounts = $state<string[]>([]);
   let accountFollowError = $state('');
@@ -680,6 +684,72 @@ $effect(() => {
     window.removeEventListener('scroll', showNewHomePostsAtTop);
   };
 });
+
+
+$effect(() => {
+  if (!data.account) return;
+
+  const controller = new AbortController();
+  let refreshing = false;
+
+  async function refreshNotifications() {
+    if (refreshing || document.hidden || controller.signal.aborted) {
+      return;
+    }
+
+    refreshing = true;
+
+    try {
+      const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(15_000)
+      ]);
+
+      const response = await fetch('/api/notifications', {
+        signal,
+        cache: 'no-store'
+      });
+
+      if (!response.ok) return;
+
+      const result: { notifications: Notification[] } =
+        await response.json();
+
+      if (signal.aborted) return;
+
+      notifications = result.notifications;
+
+      // Opening Activity should mark the latest items as seen.
+      if (activeNav === 'Activity') {
+        markNotificationsSeen();
+      }
+    } catch {
+      // Preserve existing notifications and retry next time.
+    } finally {
+      refreshing = false;
+    }
+  }
+
+  const interval = window.setInterval(
+    refreshNotifications,
+    homeRefreshInterval
+  );
+
+  document.addEventListener(
+    'visibilitychange',
+    refreshNotifications
+  );
+
+  return () => {
+    controller.abort();
+    window.clearInterval(interval);
+    document.removeEventListener(
+      'visibilitychange',
+      refreshNotifications
+    );
+  };
+});
+
 
 function showNewHomePostsAtTop() {
   if (!document.hidden && window.scrollY <= 0 && pendingHomePosts.length > 0) {

@@ -43,12 +43,19 @@ export const POST: RequestHandler = async ({
     }
   );
 
-  if (!response.ok) {
-    return json(
-      { error: 'Hollo could not process the follow request.' },
-      { status: response.status }
-    );
-  }
+if (!response.ok) {
+  const errorBody = await response.text();
+
+  console.error('Hollo follow request failed:', {
+    status: response.status,
+    body: errorBody
+  });
+
+  return json(
+    { error: 'Hollo could not process the follow request.' },
+    { status: response.status }
+  );
+}
 
   return json({ success: true });
 };
