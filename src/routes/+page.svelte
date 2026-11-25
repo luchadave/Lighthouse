@@ -1726,6 +1726,37 @@ function highlightCode(node: HTMLElement) {
   });
 }
 import LighthouseSidebar from '#lib/components/lighthouse/LighthouseSidebar.svelte';
+function htmlToPlainText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(?:p|div|li|blockquote|h[1-6])>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#(x[0-9a-f]+|\d+);/gi, (match, value: string) => {
+      const code = value.toLowerCase().startsWith('x')
+        ? parseInt(value.slice(1), 16)
+        : parseInt(value, 10);
+
+      return code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : match;
+    })
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&hellip;/g, '…')
+    .replace(/&rsquo;/g, '’')
+    .replace(/&lsquo;/g, '‘')
+    .replace(/&rdquo;/g, '”')
+    .replace(/&ldquo;/g, '“')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 </script>
 
 <svelte:head>
@@ -3054,7 +3085,7 @@ disabled={
 >
     {#if notification.status.content}
       <p class="notification-preview">
-        {notification.status.content.replace(/<[^>]*>/g, '').trim()}
+        {htmlToPlainText(notification.status.content)}
       </p>
     {:else}
       <span>View post</span>
@@ -3105,13 +3136,6 @@ disabled={
     {/if}
   </div>
 
-  <div class="empty-state">
-    <div class="empty-icon">
-      <Sparkles size={32} strokeWidth={1.6} />
-    </div>
-    <h2>{activeNav}</h2>
-    <p>This section will be connected to your Hollo account.</p>
-  </div>
 {/if}
 
     </div>
