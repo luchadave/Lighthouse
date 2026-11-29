@@ -153,13 +153,12 @@
 <div class="sidebar-section-divider"></div>
 
 <nav class="navigation videos-nav" aria-label="Videos">
-  <div class="nav-item placeholder" aria-disabled="true">
+  <a class="nav-item" href="/videos">
     <span class="nav-icon">
       <Clapperboard size={21} strokeWidth={1.8} />
     </span>
     <span>Videos</span>
-    <span class="coming-soon">Soon</span>
-  </div>
+  </a>
 </nav>
 
 <div class="sidebar-section-divider"></div>
@@ -607,21 +606,6 @@ margin-bottom: 8px;
     color: #d4d4d4;
   }
 
-  .sidebar .placeholder {
-    cursor: default;
-  }
-
-  .sidebar .placeholder:hover {
-    background: transparent;
-    color: #d4d4d4;
-  }
-
-  .coming-soon {
-    margin-left: auto;
-    color: #858585;
-    font-size: 10px;
-  }
-
   .sidebar .fediverse-nav .nav-item.active {
     background: var(--fediverse-accent);
     color: #0a0a0a;
@@ -676,10 +660,6 @@ margin-bottom: 8px;
       margin: 4px 16px;
     }
 
-    .coming-soon {
-      flex-shrink: 0;
-      font-size: 9px;
-    }
   }
 
 </style>

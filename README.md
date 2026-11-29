@@ -38,6 +38,14 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 
 ![Lighthouse feed subscriptions](docs/screenshots/feeds.jpg)
 
+### Photography
+
+![Lighthouse Photography discovery](docs/screenshots/photography.png)
+
+### Videos
+
+![Lighthouse Loops video discovery](docs/screenshots/videos.png)
+
 ## Features
 
 ### Fediverse
@@ -58,10 +66,27 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 - Save articles for later
 - Remove subscriptions while retaining saved articles
 
+### Photography
+
+- Discover featured photographs from across the Fediverse, curated by Vernissage
+- View photographs in a lightbox
+- Preview photographer profiles and follow accounts through Hollo
+- Favourite and repost photographs
+- Save photographs to Read Later
+
+### Videos
+
+- Discover public Loops videos across Nature, Travel, Music and Funny hashtags
+- Watch videos in an integrated player with standard playback controls
+- Preview creator profiles and follow accounts through Hollo
+- Favourite and repost videos through Hollo
+- Save videos to Read Later
+- No separate Loops account required
+
 ### Together
 
-- One responsive interface for the Fediverse and RSS
-- A shared Read Later view with Fediverse bookmarks and saved RSS articles
+- One responsive interface for the Fediverse, RSS, photography and video discovery
+- A shared Read Later view for Fediverse bookmarks, RSS articles, photographs and videos
 
 ## Article sharing and link sanitization
 
@@ -86,7 +111,7 @@ The original RSS article URL remains unchanged. This is a conservative tracking-
 
 ## Appearance
 
-Lighthouse uses my **Noctiluna colour scheme**: near-black backgrounds, dark surfaces, soft pink and purple accents, and off-white text.
+Lighthouse uses my **Noctiluna colour scheme**: near-black backgrounds, dark surfaces, off-white text, and distinct accents for each section—pink for the Fediverse, muted gold for RSS, purple for Photography, and cyan for Videos.
 
 - [Noctiluna colour scheme](https://github.com/luchadave/noctiluna-colourscheme)
 

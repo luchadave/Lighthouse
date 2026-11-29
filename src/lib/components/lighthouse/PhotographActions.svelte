@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { Heart, Repeat2, Bookmark } from '@lucide/svelte';
 
   type ResolvedPost = {
@@ -13,13 +14,19 @@
     title,
     thumbnailUrl,
     saved,
-    onSavedChange
+    onSavedChange,
+    kind = 'photo',
+    source = 'Vernissage Featured',
+    accent = '#c084fc'
   }: {
     url: string;
     title: string;
     thumbnailUrl: string | null;
     saved: boolean;
     onSavedChange: (saved: boolean) => void;
+    kind?: 'photo' | 'video';
+    source?: string;
+    accent?: string;
   } = $props();
 
   let post = $state<ResolvedPost | null>(null);
@@ -82,6 +89,31 @@
     return post;
   }
 
+  let actionsElement: HTMLDivElement;
+
+  onMount(() => {
+    // Resolve interaction states when the card approaches the viewport.
+    // Read Later remains independent of Hollo resolution.
+    if (!actionsElement || !('IntersectionObserver' in window)) {
+      void resolvePost().catch(() => {});
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          void resolvePost().catch(() => {});
+        }
+      },
+      { rootMargin: '200px' }
+    );
+
+    observer.observe(actionsElement);
+
+    return () => observer.disconnect();
+  });
+
   async function interact(action: 'like' | 'repost') {
     if (processing) return;
 
@@ -142,10 +174,10 @@
           saved
             ? { url }
             : {
-                kind: 'photo',
-                source: 'Vernissage Featured',
+                kind,
+                source,
                 url,
-                title: title.trim() || 'Featured photograph',
+                title: title.trim() || (kind === 'video' ? 'Loops video' : 'Featured photograph'),
                 thumbnailUrl
               }
         )
@@ -169,7 +201,7 @@
 
 </script>
 
-<div class="photograph-actions">
+<div class="photograph-actions" bind:this={actionsElement} style={`--actions-accent: ${accent};`}>
   <button
     class="action-button"
     class:liked={post?.liked}
@@ -252,7 +284,7 @@
   .action-button.liked,
   .action-button.reposted,
   .action-button.saved {
-    color: #c084fc;
+    color: var(--actions-accent, #c084fc);
   }
 
   .action-button:disabled {

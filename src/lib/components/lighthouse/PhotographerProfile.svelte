@@ -18,7 +18,17 @@
     relationship: Relationship | null;
   };
 
-  let { handle }: { handle: string } = $props();
+  let {
+    handle,
+    label = '',
+    accent = '#c084fc',
+    followAccent = '#f472b6'
+  }: {
+    handle: string;
+    label?: string;
+    accent?: string;
+    followAccent?: string;
+  } = $props();
 
   let visible = $state(false);
   let account = $state<Account | null>(null);
@@ -154,6 +164,7 @@
 
 <span
   class="photographer-anchor"
+  style={`--profile-accent: ${accent}; --follow-accent: ${followAccent};`}
   onpointerenter={startHover}
   onpointerleave={closeCard}
   role="presentation"
@@ -171,7 +182,7 @@
     aria-expanded={visible}
     aria-label={`View profile for @${handle}`}
   >
-    @{handle}
+    {label || `@${handle}`}
   </button>
 
   {#if visible}
@@ -251,7 +262,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: #c084fc;
+    color: var(--profile-accent, #c084fc);
     font: inherit;
     font-weight: 600;
     text-align: left;
@@ -340,7 +351,7 @@
     border: 1px solid #383038;
     border-radius: 8px;
     background: #252025;
-    color: #f472b6;
+    color: var(--follow-accent, #f472b6);
     cursor: pointer;
   }
 
