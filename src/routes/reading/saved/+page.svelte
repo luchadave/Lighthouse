@@ -33,13 +33,26 @@
   }[];
 };
 
+type DiscoveryItem = {
+  id: number;
+  kind: 'photo' | 'video';
+  source: string;
+  url: string;
+  title: string;
+  thumbnailUrl: string | null;
+  savedAt: number;
+};
+
+let discoveryItems: DiscoveryItem[] = $state([]);
+let discoveryError = $state('');
+
 let bookmarks: Bookmark[] = $state([]);
 let bookmarksError = $state('');
 let removingItems: string[] = $state([]);
 let removalError = $state('');
 
 async function removeSavedItem(
-  kind: 'rss' | 'fediverse',
+  kind: 'rss' | 'fediverse' | 'discovery',
   id: number | string
 ) {
   const key = `${kind}-${id}`;
@@ -50,7 +63,13 @@ async function removeSavedItem(
   removalError = '';
 
   try {
-    const response = kind === 'rss'
+    const response = kind === 'discovery'
+      ? await fetch('/api/discovery/saved', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: String(id) })
+        })
+      : kind === 'rss'
       ? await fetch(
           `/api/reading/articles/${id}/actions`,
           {
@@ -76,6 +95,10 @@ async function removeSavedItem(
 
     if (kind === 'rss') {
       articles = articles.filter((article) => article.id !== id);
+    } else if (kind === 'discovery') {
+      discoveryItems = discoveryItems.filter(
+        (item) => item.url !== id
+      );
     } else {
       bookmarks = bookmarks.filter((bookmark) => bookmark.id !== id);
     }
@@ -89,7 +112,8 @@ async function removeSavedItem(
 }
 type SavedItem =
   | { kind: 'rss'; key: string; timestamp: number; article: Article }
-  | { kind: 'fediverse'; key: string; timestamp: number; bookmark: Bookmark };
+  | { kind: 'fediverse'; key: string; timestamp: number; bookmark: Bookmark }
+  | { kind: 'discovery'; key: string; timestamp: number; discovery: DiscoveryItem };
 
 let savedItems = $derived.by((): SavedItem[] => {
   const rssItems: SavedItem[] = articles.map((article) => ({
@@ -106,7 +130,14 @@ let savedItems = $derived.by((): SavedItem[] => {
     bookmark
   }));
 
-  return [...rssItems, ...fediverseItems].sort(
+  const photographs: SavedItem[] = discoveryItems.map((item) => ({
+    kind: 'discovery',
+    key: `discovery-${item.id}`,
+    timestamp: item.savedAt,
+    discovery: item
+  }));
+
+  return [...rssItems, ...fediverseItems, ...photographs].sort(
     (a, b) => b.timestamp - a.timestamp
   );
 });
@@ -144,6 +175,19 @@ let savedItems = $derived.by((): SavedItem[] => {
 } catch {
   bookmarksError = 'Unable to connect to Hollo bookmarks.';
 }
+
+      try {
+        const response = await fetch('/api/discovery/saved');
+
+        if (!response.ok) {
+          throw new Error('Unable to load saved photography.');
+        }
+
+        const data = await response.json();
+        discoveryItems = data.items ?? [];
+      } catch {
+        discoveryError = 'Unable to load saved photography.';
+      }
     } catch {
       error = 'Unable to connect to Lighthouse.';
     } finally {
@@ -173,12 +217,16 @@ let savedItems = $derived.by((): SavedItem[] => {
       <p class="error">{bookmarksError}</p>
     {/if}
 
+    {#if discoveryError}
+      <p class="error">{discoveryError}</p>
+    {/if}
+
     {#if removalError}
       <p class="error" role="alert">{removalError}</p>
     {/if}
 
     {#if savedItems.length === 0}
-      {#if !error && !bookmarksError}
+      {#if !error && !bookmarksError && !discoveryError}
         <div class="empty-state">
           <p>Nothing saved yet.</p>
           <a href="/reading/articles">Browse articles</a>
@@ -221,6 +269,56 @@ let savedItems = $derived.by((): SavedItem[] => {
                   class="remove-button"
                   disabled={removingItems.includes(item.key)}
                   onclick={() => removeSavedItem('rss', item.article.id)}
+                >
+                  {removingItems.includes(item.key)
+                    ? 'Removing…'
+                    : 'Remove'}
+                </button>
+              </div>
+            </article>
+          {:else if item.kind === 'discovery'}
+            <article class="article-card">
+              <div class="metadata">
+                <span class="source">
+                  {item.discovery.kind === 'photo' ? 'Photography' : 'Video'}
+                  · {item.discovery.source}
+                </span>
+                <span>
+                  Saved {new Date(item.discovery.savedAt).toLocaleDateString()}
+                </span>
+              </div>
+
+              {#if item.discovery.thumbnailUrl}
+                <a
+                  href={item.discovery.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="discovery-thumbnail"
+                >
+                  <img
+                    src={item.discovery.thumbnailUrl}
+                    alt=""
+                    loading="lazy"
+                  />
+                </a>
+              {/if}
+
+              <h2 class="discovery-title">{item.discovery.title}</h2>
+
+              <div class="article-footer">
+                <a
+                  href={item.discovery.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View original
+                </a>
+
+                <button
+                  type="button"
+                  class="remove-button"
+                  disabled={removingItems.includes(item.key)}
+                  onclick={() => removeSavedItem('discovery', item.discovery.url)}
                 >
                   {removingItems.includes(item.key)
                     ? 'Removing…'
@@ -477,4 +575,28 @@ let savedItems = $derived.by((): SavedItem[] => {
   cursor: wait;
 }
 
+  .discovery-thumbnail {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 16px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .discovery-thumbnail img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+  }
+
+  .discovery-title {
+    margin: 16px 0 20px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
 </style>

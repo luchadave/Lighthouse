@@ -1365,14 +1365,8 @@ async function handleFollowRequest(
 
         updatePost(id, item => ({
       ...item,
-      bookmarked: !post.bookmarked
+      liked: !post.liked
     }));
-
-    if (post.bookmarked) {
-      bookmarkedPosts = bookmarkedPosts.filter(
-        item => item.id !== id
-      );
-    }
   } catch (error) {
     interactionError =
       error instanceof Error

@@ -9,6 +9,17 @@ db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=50
 CREATE TABLE IF NOT EXISTS feeds(id INTEGER PRIMARY KEY, url TEXT UNIQUE NOT NULL, title TEXT NOT NULL, fetched_at INTEGER DEFAULT 0, error TEXT, etag TEXT, modified TEXT);
 CREATE TABLE IF NOT EXISTS articles(id INTEGER PRIMARY KEY, feed_id INTEGER REFERENCES feeds(id) ON DELETE SET NULL, source TEXT NOT NULL, identity TEXT NOT NULL, url TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, published INTEGER, fetched_at INTEGER NOT NULL, saved INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0, UNIQUE(feed_id,identity));
 CREATE TABLE IF NOT EXISTS seen(feed_id INTEGER NOT NULL REFERENCES feeds(id) ON DELETE CASCADE, identity TEXT NOT NULL, PRIMARY KEY(feed_id,identity));
+CREATE TABLE IF NOT EXISTS discovery_saved(
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL CHECK(kind IN ('photo', 'video')),
+  source TEXT NOT NULL,
+  url TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  thumbnail_url TEXT,
+  saved_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS discovery_saved_date
+  ON discovery_saved(saved_at DESC, id DESC);
 CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, token TEXT NOT NULL, account TEXT NOT NULL, expires INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS articles_fetched ON articles(fetched_at);
 CREATE INDEX IF NOT EXISTS articles_date ON articles(COALESCE(published,fetched_at) DESC,id DESC);

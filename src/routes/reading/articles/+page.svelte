@@ -219,7 +219,7 @@ onMount(() => {
   }
 
   a {
-    color: #f472b6;
+    color: #d4a84b;
     text-decoration: none;
   }
 
@@ -262,7 +262,7 @@ onMount(() => {
   flex-shrink: 0;
   padding: 0;
   background: transparent;
-  color: #f472b6;
+  color: #d4a84b;
   border: 1px solid #333333;
   border-radius: 8px;
   cursor: pointer;
@@ -278,7 +278,7 @@ onMount(() => {
 }
 
 .refresh-button:focus-visible {
-  outline: 2px solid #f472b6;
+  outline: 2px solid #d4a84b;
   outline-offset: 3px;
 }
 

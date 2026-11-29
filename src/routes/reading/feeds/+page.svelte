@@ -273,7 +273,7 @@
     gap: 7px;
     padding: 7px 10px;
     background: transparent;
-    color: #f472b6;
+    color: #d4a84b;
     border: 0;
     font-weight: 500;
     white-space: nowrap;
@@ -284,7 +284,7 @@
   }
 
   .import-opml:focus-visible {
-    outline: 2px solid #f472b6;
+    outline: 2px solid #d4a84b;
     outline-offset: 2px;
   }
 
@@ -312,7 +312,7 @@
     padding: 12px 18px;
     border: 0;
     border-radius: 8px;
-    background: #f472b6;
+    background: #d4a84b;
     color: #0a0a0a;
     font-weight: 600;
     cursor: pointer;
@@ -358,11 +358,11 @@
 
   .remove-feed:hover:not(:disabled) {
     background: #302530;
-    color: #f472b6;
+    color: #d4a84b;
   }
 
   .remove-feed:focus-visible {
-    outline: 2px solid #f472b6;
+    outline: 2px solid #d4a84b;
     outline-offset: 2px;
   }
 

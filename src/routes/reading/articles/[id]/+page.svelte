@@ -202,7 +202,7 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
   }
 
   a {
-    color: #f472b6;
+    color: #d4a84b;
     text-decoration: none;
   }
 
@@ -215,7 +215,7 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
   }
 
   .source {
-    color: #f472b6;
+    color: #d4a84b;
     font-family: Manrope, sans-serif;
     font-size: 0.9rem;
     font-weight: 600;
@@ -266,7 +266,7 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
 }
 
 .article-content :global(a) {
-  color: #f472b6;
+  color: #d4a84b;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -307,7 +307,7 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
 .article-content :global(blockquote) {
   margin: 2em 0;
   padding: 0.5em 1.5em;
-  border-left: 3px solid #f472b6;
+  border-left: 3px solid #d4a84b;
   background: #171717;
   color: #d4d4d4;
   font-style: italic;
@@ -378,19 +378,19 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
 }
 
 .back-link span:first-child {
-  color: #f472b6;
+  color: #d4a84b;
   font-size: 1.2rem;
   line-height: 1;
 }
 
 .back-link:hover {
   background: #242024;
-  border-color: #f472b6;
+  border-color: #d4a84b;
   text-decoration: none;
 }
 
 .back-link:focus-visible {
-  outline: 2px solid #f472b6;
+  outline: 2px solid #d4a84b;
   outline-offset: 3px;
 }
 .article-actions {
@@ -415,16 +415,16 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
 
 .article-actions button:hover:not(:disabled) {
   background: #242024;
-  border-color: #f472b6;
+  border-color: #d4a84b;
 }
 
 .article-actions button.saved {
-  color: #f472b6;
-  border-color: #f472b6;
+  color: #d4a84b;
+  border-color: #d4a84b;
 }
 
 .article-actions button:focus-visible {
-  outline: 2px solid #f472b6;
+  outline: 2px solid #d4a84b;
   outline-offset: 3px;
 }
 
@@ -447,13 +447,13 @@ async function updateArticle(action: 'read' | 'saved', value: boolean) {
     height: 38px;
     padding: 0;
     border-radius: 50%;
-    color: #f472b6;
+    color: #d4a84b;
     cursor: pointer;
   }
 
   .article-actions button.share-article-button:hover {
     color: #f9a8d4;
-    border-color: #f472b6;
+    border-color: #d4a84b;
   }
 
 </style>

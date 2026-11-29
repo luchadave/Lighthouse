@@ -4,7 +4,7 @@
 
   type ReadLaterPreviewItem = {
     key: string;
-    kind: 'rss' | 'fediverse';
+    kind: 'rss' | 'fediverse' | 'discovery';
     title: string;
     source: string;
     timestamp: number;
@@ -19,6 +19,15 @@
     published: number | null;
     fetched_at: number;
     read: number;
+  };
+
+  type DiscoveryItem = {
+    id: number;
+    kind: 'photo' | 'video';
+    source: string;
+    url: string;
+    title: string;
+    savedAt: number;
   };
 
   type Bookmark = {
@@ -41,13 +50,17 @@
     readLaterError = '';
 
     try {
-      const [rssResult, fediverseResult] = await Promise.allSettled([
+      const [rssResult, fediverseResult, discoveryResult] = await Promise.allSettled([
         fetch('/api/reading/saved').then(async (response) => {
           if (!response.ok) throw new Error('RSS request failed');
           return response.json();
         }),
         fetch('/api/bookmarks').then(async (response) => {
           if (!response.ok) throw new Error('Fediverse request failed');
+          return response.json();
+        }),
+        fetch('/api/discovery/saved').then(async (response) => {
+          if (!response.ok) throw new Error('Discovery request failed');
           return response.json();
         })
       ]);
@@ -101,13 +114,30 @@
         }
       }
 
+      if (discoveryResult.status === 'fulfilled') {
+        const discoveries: DiscoveryItem[] = discoveryResult.value.items ?? [];
+
+        for (const item of discoveries) {
+          items.push({
+            key: `discovery-${item.id}`,
+            kind: 'discovery',
+            title: item.title,
+            source: item.source,
+            timestamp: item.savedAt,
+            href: item.url,
+            unread: false
+          });
+        }
+      }
+
       readLaterPreview = items
         .sort((a, b) => b.timestamp - a.timestamp)
         .slice(0, 3);
 
       if (
         rssResult.status === 'rejected' ||
-        fediverseResult.status === 'rejected'
+        fediverseResult.status === 'rejected' ||
+        discoveryResult.status === 'rejected'
       ) {
         readLaterError = 'Some saved items could not be loaded.';
       }
@@ -130,7 +160,7 @@
   </div>
 
   <p class="read-later-description">
-    Your recently saved articles and posts.
+    Your recently saved articles, posts and photographs.
   </p>
 
   <div class="read-later-preview">
@@ -141,13 +171,17 @@
         {#each readLaterPreview as item (item.key)}
           <div class="read-later-item">
             <span class="read-later-source">
-              {item.kind === 'rss' ? 'RSS' : 'Fediverse'} · {item.source}
+              {item.kind === 'rss'
+                ? 'RSS'
+                : item.kind === 'discovery'
+                  ? 'Photography'
+                  : 'Fediverse'} · {item.source}
             </span>
 
             <a
               href={item.href}
-              target={item.kind === 'fediverse' ? '_blank' : undefined}
-              rel={item.kind === 'fediverse'
+              target={item.kind !== 'rss' ? '_blank' : undefined}
+              rel={item.kind !== 'rss'
                 ? 'noopener noreferrer'
                 : undefined}
               class="read-later-title"

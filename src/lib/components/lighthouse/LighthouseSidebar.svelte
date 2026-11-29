@@ -8,7 +8,9 @@
     UserRound,
     Bookmark,
     Newspaper,
-    Rss
+    Rss,
+    Camera,
+    Clapperboard
   } from '@lucide/svelte';
 
   type Account = {
@@ -31,7 +33,7 @@
     onNavigate
   }: Props = $props();
 
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
 
   let accountMenuOpen = $state(false);
 
@@ -99,7 +101,8 @@
       <img class="brand-mark" src="/lighthouse-transparent.png" alt="Lighthouse" />
     </div>
 
-    <nav class="navigation" aria-label="Main navigation">
+    <div class="sidebar-navigation">
+    <nav class="navigation fediverse-nav" aria-label="Main navigation">
       {#each navigation as item}
         {@const Icon = item.icon}
         <button
@@ -120,18 +123,7 @@
 
 <div class="sidebar-section-divider"></div>
 
-<nav class="navigation" aria-label="Saved items">
-  <a class="nav-item" href="/reading/saved">
-    <span class="nav-icon">
-      <Bookmark size={21} strokeWidth={1.8} />
-    </span>
-    <span>Read Later</span>
-  </a>
-</nav>
-
-<div class="sidebar-section-divider"></div>
-
-<nav class="navigation" aria-label="RSS reading">
+<nav class="navigation feeds-nav" aria-label="RSS reading">
   <a class="nav-item" href="/reading/articles">
     <span class="nav-icon">
       <Newspaper size={21} strokeWidth={1.8} />
@@ -146,6 +138,42 @@
     <span>Feeds</span>
   </a>
 </nav>
+
+<div class="sidebar-section-divider"></div>
+
+<nav class="navigation photography-nav" aria-label="Photography">
+  <a class="nav-item" href="/photography">
+    <span class="nav-icon">
+      <Camera size={21} strokeWidth={1.8} />
+    </span>
+    <span>Photography</span>
+  </a>
+</nav>
+
+<div class="sidebar-section-divider"></div>
+
+<nav class="navigation videos-nav" aria-label="Videos">
+  <div class="nav-item placeholder" aria-disabled="true">
+    <span class="nav-icon">
+      <Clapperboard size={21} strokeWidth={1.8} />
+    </span>
+    <span>Videos</span>
+    <span class="coming-soon">Soon</span>
+  </div>
+</nav>
+
+<div class="sidebar-section-divider"></div>
+
+<nav class="navigation saved-nav" aria-label="Saved items">
+  <a class="nav-item" href="/reading/saved">
+    <span class="nav-icon">
+      <Bookmark size={21} strokeWidth={1.8} />
+    </span>
+    <span>Read Later</span>
+  </a>
+</nav>
+
+</div>
 
     <div class="sidebar-bottom">
   {#if accountMenuOpen}
@@ -510,4 +538,148 @@ margin-bottom: 8px;
 
 
 }
+
+  .sidebar {
+    --fediverse-accent: #f472b6;
+    --feeds-accent: #d4a84b;
+    --photography-accent: #c084fc;
+    --videos-accent: #67e8f9;
+  }
+
+  .sidebar-navigation {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #383038 transparent;
+  }
+
+  .sidebar-bottom {
+    flex-shrink: 0;
+  }
+
+  .brand {
+    min-height: 64px;
+    margin-bottom: 4px;
+  }
+
+  .brand-mark {
+    max-height: 60px;
+  }
+
+  .sidebar .nav-item {
+    min-height: 38px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .sidebar-section-divider {
+    margin: 5px 16px;
+  }
+
+  @media (max-width: 650px) {
+    .sidebar-navigation {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+  }
+
+
+  .sidebar .fediverse-nav .nav-icon {
+    color: var(--fediverse-accent);
+  }
+
+  .sidebar .feeds-nav .nav-icon {
+    color: var(--feeds-accent);
+  }
+
+  .sidebar .photography-nav .nav-icon {
+    color: var(--photography-accent);
+  }
+
+  .sidebar .videos-nav .nav-icon {
+    color: var(--videos-accent);
+  }
+
+  .sidebar .saved-nav .nav-icon {
+    color: #d4d4d4;
+  }
+
+  .sidebar .placeholder {
+    cursor: default;
+  }
+
+  .sidebar .placeholder:hover {
+    background: transparent;
+    color: #d4d4d4;
+  }
+
+  .coming-soon {
+    margin-left: auto;
+    color: #858585;
+    font-size: 10px;
+  }
+
+  .sidebar .fediverse-nav .nav-item.active {
+    background: var(--fediverse-accent);
+    color: #0a0a0a;
+  }
+
+  .sidebar .fediverse-nav .nav-item.active .nav-icon {
+    color: #0a0a0a;
+  }
+
+
+  /* Compact desktop sidebar — keep all sections visible */
+  @media (min-width: 651px) {
+    .sidebar {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .brand {
+      min-height: 58px;
+      margin-bottom: 2px;
+    }
+
+    .brand-mark {
+      max-height: 54px;
+    }
+
+    .sidebar-navigation {
+      min-width: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .sidebar-navigation::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sidebar .navigation {
+      gap: 0;
+    }
+
+    .sidebar .nav-item {
+      box-sizing: border-box;
+      min-width: 0;
+      min-height: 34px;
+      padding: 0 10px;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .sidebar-section-divider {
+      margin: 4px 16px;
+    }
+
+    .coming-soon {
+      flex-shrink: 0;
+      font-size: 9px;
+    }
+  }
+
 </style>

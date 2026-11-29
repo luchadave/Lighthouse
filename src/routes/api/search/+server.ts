@@ -55,6 +55,7 @@ export const GET: RequestHandler = async ({
 
   if (type) {
     params.set('type', type);
+    if (type === 'accounts' || type === 'statuses') params.set('resolve', 'true');
   }
 
   const response = await fetch(
