@@ -25,7 +25,8 @@ import { notificationState } from '#lib/state/notifications.svelte.js';
     MessageCircle,
     Repeat2,
     Quote,
-    Send,
+    Link2,
+    ExternalLink,
     Ellipsis,
     Plus,
     Sparkles,
@@ -1534,6 +1535,23 @@ async function voteInPoll(postId: string) {
   }
 }
 
+function formatTimelineTime(value: string) {
+  const date = new Date(value);
+
+  if (!Number.isFinite(date.getTime())) return '';
+
+  const minutes = Math.max(
+    0,
+    Math.floor((Date.now() - date.getTime()) / 60000)
+  );
+
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
+
+  return `${Math.floor(minutes / 1440)}d`;
+}
+
 async function sharePost(post: Post) {
   publishError = '';
   publishSuccess = '';
@@ -2199,8 +2217,16 @@ function htmlToPlainText(html: string): string {
 ) as post (post.id)}
           {@const youtubeVideoId = getYouTubeVideoId(post)}
             <article class="post-card">
-                    <div class="post-avatar-column">
-  <ProfilePreview
+
+              <div class="post-content">
+{#if post.boostedBy}
+    <div class="boost-attribution">
+      <Repeat2 size={14} />
+      <span>Reposted by {post.boostedBy}</span>
+    </div>
+  {/if}
+                <div class="post-header">
+<ProfilePreview
     accountId={post.accountId}
     name={post.name}
     handle={post.handle}
@@ -2218,17 +2244,7 @@ function htmlToPlainText(html: string): string {
       />
     </a>
   </ProfilePreview>
-  <div class="timeline-line"></div>
-</div>
 
-              <div class="post-content">
-{#if post.boostedBy}
-    <div class="boost-attribution">
-      <Repeat2 size={14} />
-      <span>Reposted by {post.boostedBy}</span>
-    </div>
-  {/if}
-                <div class="post-header">
                   <ProfilePreview
   accountId={post.accountId}
   name={post.name}
@@ -2241,7 +2257,10 @@ function htmlToPlainText(html: string): string {
   </a>
 </ProfilePreview>
                   <div class="post-meta">
-                    {new Date(post.time).toLocaleString()}
+                    <time datetime={post.time}
+      title={new Date(post.time).toLocaleString()}>
+      {formatTimelineTime(post.time)}
+    </time>
                     {#if post.isOwnPost}
                       <div class="post-menu-wrap">
                         <button
@@ -2514,8 +2533,39 @@ function htmlToPlainText(html: string): string {
 {/if}
 
                 <div class="post-actions">
+<button
+                    class="action-button"
+                    type="button"
+                    aria-label="Reply"
+                    onclick={() => startReply(post)}
+                  >
+                    <MessageCircle class="action-icon" size={19} strokeWidth={1.8} />
+                    
+                  </button>
 
-                  <button
+<button
+                    class:reposted={post.reposted}
+                    class="action-button"
+                    aria-label={post.reposted ? 'Undo repost' : 'Repost'}
+                    aria-pressed={post.reposted}
+                    disabled={processingReposts.includes(post.id)}
+                    aria-busy={processingReposts.includes(post.id)}
+                    onclick={() => toggleRepost(post.id)}
+                  >
+                    <Repeat2 class="action-icon" size={19} strokeWidth={1.8} />
+                    
+                  </button>
+
+<button
+  class="action-button"
+  type="button"
+  aria-label="Quote"
+  onclick={() => startQuote(post)}
+>
+  <Quote class="action-icon" size={19} strokeWidth={1.8} />
+</button>
+
+<button
                     class:liked={post.liked}
                     class="action-button"
                     aria-label="Favourite"
@@ -2532,41 +2582,7 @@ function htmlToPlainText(html: string): string {
                     />
                   </button>
 
-                  <button
-                    class="action-button"
-                    type="button"
-                    aria-label="Reply"
-                    onclick={() => startReply(post)}
-                  >
-                    <MessageCircle class="action-icon" size={19} strokeWidth={1.8} />
-                    {#if post.replies > 0}
-                      <span class="action-count">{post.replies}</span>
-                    {/if}
-                  </button>
-
-                  <button
-                    class:reposted={post.reposted}
-                    class="action-button"
-                    aria-label={post.reposted ? 'Undo repost' : 'Repost'}
-                    aria-pressed={post.reposted}
-                    disabled={processingReposts.includes(post.id)}
-                    aria-busy={processingReposts.includes(post.id)}
-                    onclick={() => toggleRepost(post.id)}
-                  >
-                    <Repeat2 class="action-icon" size={19} strokeWidth={1.8} />
-                    <span class="action-count">{post.reposts}</span>
-                  </button>
-
 <button
-  class="action-button"
-  type="button"
-  aria-label="Quote"
-  onclick={() => startQuote(post)}
->
-  <Quote class="action-icon" size={19} strokeWidth={1.8} />
-</button>
-
-                  <button
                     class:bookmarked={post.bookmarked}
                     class="action-button"
                     aria-label="Bookmark"
@@ -2583,16 +2599,33 @@ function htmlToPlainText(html: string): string {
                     />
                   </button>
 
-                  <button
-  class="action-button share-action"
-  aria-label="Share"
+<button
+  class="action-button"
+  aria-label="Copy sanitised post link"
+  title="Copy sanitised post link"
   type="button"
   onclick={() => sharePost(post)}
 >
-  <Send class="action-icon" size={19} strokeWidth={1.8} />
+  <Link2 class="action-icon" size={19} strokeWidth={1.8} />
 </button>
+</div>
+<footer class="post-footer">
+  <span>
+    {post.replies} replies · {post.reposts} reposts
+  </span>
 
-                </div>
+  {#if post.postUrl}
+    <a
+      href={post.postUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Original post
+      <ExternalLink size={13} strokeWidth={1.8} />
+    </a>
+  {/if}
+</footer>
+
 {#if interactionError}
   <p class="interaction-error" role="alert">
     {interactionError}
@@ -3247,18 +3280,17 @@ disabled={
   .timeline {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
+    max-width: 760px;
+    margin-inline: auto;
   }
 
   .post-card {
-    display: flex;
-    gap: 19px;
-    min-height: 155px;
-    padding: 27px 29px;
-    background: #171717;
-    border: 1px solid #202020;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #292929;
     border-radius: 12px;
-    transition: border-color 150ms;
+    background: #171717;
   }
 
 .new-home-posts {
@@ -3306,90 +3338,54 @@ disabled={
 }
 
   .post-card:hover {
-    border-color: #393039;
+    border-color: #292929;
   }
 
-  .post-avatar-column {
-    width: 51px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
 
   .post-avatar {
-    width: 43px;
-    height: 43px;
-    flex-shrink: 0;
+    display: block;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: #332331;
-    color: #f472b6;
-    font-size: 17px;
-    font-weight: 700;
-    border: 1px solid #59354d;
     object-fit: cover;
+    background: #292929;
+    flex-shrink: 0;
   }
 
-  .timeline-line {
-    width: 2px;
-    flex: 1;
-    min-height: 22px;
-    margin-top: 10px;
-    background: #343034;
-    border-radius: 2px;
-  }
 
   .post-content {
     min-width: 0;
-    flex: 1;
   }
 
   .post-header {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 15px;
+    align-items: center;
+    gap: 12px;
   }
 
   .post-author {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.post-author strong {
-  color: #f5f5f5;
-}
-
-.post-author span {
-  color: #858585;
-}
-
-.post-author:hover strong {
-  color: #f472b6;
-}
-
-  .post-author strong {
-    font-size: 14px;
-    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
   }
 
-  .post-author span {
-    color: #858585;
-    font-size: 11px;
-  }
+
+
+
+
 
   .post-meta {
     display: flex;
     align-items: center;
     gap: 12px;
+    margin-left: auto;
+    flex-shrink: 0;
     white-space: nowrap;
-    color: #777777;
+    color: #a3a3a3;
     font-size: 11px;
   }
 
@@ -3446,10 +3442,10 @@ disabled={
   }
 
   .post-text {
-    margin-top: 17px;
-    color: #e5e5e5;
+    margin: 16px 0;
+    color: #dedede;
     font-size: 14px;
-    line-height: 1.75;
+    line-height: 1.7;
     overflow-wrap: anywhere;
   }
 
@@ -3660,8 +3656,11 @@ disabled={
   .post-actions {
     display: flex;
     align-items: center;
-    gap: 27px;
-    margin-top: 21px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    max-width: 300px;
+    gap: 14px;
+    margin: 18px 0 8px;
   }
   /* Timeline media */
 
@@ -3891,10 +3890,6 @@ disabled={
     color: #f472b6;
   }
 
-  .action-count {
-    font-size: 11px;
-    color: #888888;
-  }
 
   .action-button.liked {
     color: #f472b6;
@@ -3913,9 +3908,6 @@ disabled={
     cursor: wait;
   }
 
-  .share-action {
-    margin-left: auto;
-  }
 /* Notifications */
 
 .follow-request-actions {
@@ -4295,32 +4287,18 @@ disabled={
     }
 
     .post-card {
-      padding: 19px 15px;
-      gap: 12px;
+      padding: 14px;
     }
 
-    .post-avatar-column {
-      width: 39px;
-    }
 
-    .post-avatar {
-      width: 36px;
-      height: 36px;
-    }
 
-    .post-author span {
-      max-width: 170px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+
 
     .post-meta {
       font-size: 9px;
     }
 
-    .post-actions {
-      gap: 19px;
-    }
+
   }
   .boost-attribution {
   display: flex;
@@ -5393,5 +5371,68 @@ disabled={
 /* Lighthouse compact sidebar navigation */
 
 
+
+
+  .post-author strong {
+    color: #f472b6;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .post-author span {
+    color: #a3a3a3;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .post-author:hover strong {
+    text-decoration: underline;
+  }
+
+  .post-header > :global(.profile-preview-anchor:first-child) {
+    flex-shrink: 0;
+  }
+
+  .post-header > :global(.profile-preview-anchor:nth-child(2)) {
+    flex: 1;
+    min-width: 0;
+  }
+
+
+  .post-actions .action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 19px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+
+
+  .post-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    color: #858585;
+    font-size: 11px;
+  }
+
+  .post-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #f472b6;
+    text-decoration: none;
+  }
+
+  .post-footer a:hover {
+    text-decoration: underline;
+  }
 
 </style>

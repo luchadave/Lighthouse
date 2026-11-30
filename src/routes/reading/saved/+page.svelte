@@ -102,6 +102,10 @@ async function removeSavedItem(
     } else {
       bookmarks = bookmarks.filter((bookmark) => bookmark.id !== id);
     }
+
+    window.dispatchEvent(
+      new Event('lighthouse:bookmarks-changed')
+    );
   } catch (err) {
     removalError = err instanceof Error
       ? err.message
@@ -444,7 +448,7 @@ let savedItems = $derived.by((): SavedItem[] => {
   }
 
   .source {
-    color: #f472b6;
+    color: #67e8f9;
   }
 
   h2 {
@@ -454,7 +458,7 @@ let savedItems = $derived.by((): SavedItem[] => {
   }
 
   a {
-    color: #f472b6;
+    color: #67e8f9;
     text-decoration: none;
   }
 
@@ -517,7 +521,7 @@ let savedItems = $derived.by((): SavedItem[] => {
 }
 
 .bookmark-content :global(a) {
-  color: #f472b6;
+  color: #67e8f9;
 }
 
 .bookmark-media {
@@ -544,11 +548,11 @@ let savedItems = $derived.by((): SavedItem[] => {
 }
 
 .bookmark-image-link:hover {
-  border-color: #c084fc;
+  border-color: #67e8f9;
 }
 
 .bookmark-image-link:focus-visible {
-  outline: 2px solid #c084fc;
+  outline: 2px solid #67e8f9;
   outline-offset: 3px;
 }
 
@@ -566,8 +570,8 @@ let savedItems = $derived.by((): SavedItem[] => {
 }
 
 .remove-button:hover:not(:disabled) {
-  border-color: #f472b6;
-  color: #f472b6;
+  border-color: #67e8f9;
+  color: #67e8f9;
 }
 
 .remove-button:disabled {

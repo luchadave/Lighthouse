@@ -10,7 +10,7 @@
     Newspaper,
     Rss,
     Camera,
-    Clapperboard
+    Compass
   } from '@lucide/svelte';
 
   type Account = {
@@ -33,7 +33,7 @@
     onNavigate
   }: Props = $props();
 
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
 
   let accountMenuOpen = $state(false);
 
@@ -123,19 +123,12 @@
 
 <div class="sidebar-section-divider"></div>
 
-<nav class="navigation feeds-nav" aria-label="RSS reading">
-  <a class="nav-item" href="/reading/articles">
+<nav class="navigation discovery-nav" aria-label="Discovery">
+  <a class="nav-item" href="/discovery">
     <span class="nav-icon">
-      <Newspaper size={21} strokeWidth={1.8} />
+      <Compass size={21} strokeWidth={1.8} />
     </span>
-    <span>All Articles</span>
-  </a>
-
-  <a class="nav-item" href="/reading/feeds">
-    <span class="nav-icon">
-      <Rss size={21} strokeWidth={1.8} />
-    </span>
-    <span>Feeds</span>
+    <span>Discovery</span>
   </a>
 </nav>
 
@@ -152,12 +145,19 @@
 
 <div class="sidebar-section-divider"></div>
 
-<nav class="navigation videos-nav" aria-label="Videos">
-  <a class="nav-item" href="/videos">
+<nav class="navigation feeds-nav" aria-label="RSS reading">
+  <a class="nav-item" href="/reading/articles">
     <span class="nav-icon">
-      <Clapperboard size={21} strokeWidth={1.8} />
+      <Newspaper size={21} strokeWidth={1.8} />
     </span>
-    <span>Videos</span>
+    <span>All Articles</span>
+  </a>
+
+  <a class="nav-item" href="/reading/feeds">
+    <span class="nav-icon">
+      <Rss size={21} strokeWidth={1.8} />
+    </span>
+    <span>Feeds</span>
   </a>
 </nav>
 
@@ -542,7 +542,8 @@ margin-bottom: 8px;
     --fediverse-accent: #f472b6;
     --feeds-accent: #d4a84b;
     --photography-accent: #c084fc;
-    --videos-accent: #67e8f9;
+    --discovery-accent: #8fb573;
+    --saved-accent: #67e8f9;
   }
 
   .sidebar-navigation {
@@ -598,12 +599,12 @@ margin-bottom: 8px;
     color: var(--photography-accent);
   }
 
-  .sidebar .videos-nav .nav-icon {
-    color: var(--videos-accent);
+  .sidebar .discovery-nav .nav-icon {
+    color: var(--discovery-accent);
   }
 
   .sidebar .saved-nav .nav-icon {
-    color: #d4d4d4;
+    color: var(--saved-accent);
   }
 
   .sidebar .fediverse-nav .nav-item.active {

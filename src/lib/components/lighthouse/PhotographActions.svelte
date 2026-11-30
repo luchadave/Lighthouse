@@ -177,7 +177,7 @@
                 kind,
                 source,
                 url,
-                title: title.trim() || (kind === 'video' ? 'Loops video' : 'Featured photograph'),
+                title: title.trim() || (kind === 'video' ? 'Saved video' : 'Featured photograph'),
                 thumbnailUrl
               }
         )

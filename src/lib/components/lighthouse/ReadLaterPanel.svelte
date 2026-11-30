@@ -45,8 +45,12 @@
   let readLaterLoading = $state(true);
   let readLaterError = $state('');
 
+  let requestNumber = 0;
+
   async function loadReadLaterPreview() {
-    readLaterLoading = true;
+    const requestId = ++requestNumber;
+
+    readLaterLoading = readLaterPreview.length === 0;
     readLaterError = '';
 
     try {
@@ -130,6 +134,8 @@
         }
       }
 
+      if (requestId !== requestNumber) return;
+
       readLaterPreview = items
         .sort((a, b) => b.timestamp - a.timestamp)
         .slice(0, 3);
@@ -142,14 +148,36 @@
         readLaterError = 'Some saved items could not be loaded.';
       }
     } catch {
-      readLaterError = 'Unable to load saved items.';
+      if (requestId === requestNumber) {
+        readLaterError = 'Unable to load saved items.';
+      }
     } finally {
-      readLaterLoading = false;
+      if (requestId === requestNumber) {
+        readLaterLoading = false;
+      }
     }
   }
 
   onMount(() => {
     void loadReadLaterPreview();
+
+    function refreshReadLater() {
+      void loadReadLaterPreview();
+    }
+
+    window.addEventListener(
+      'lighthouse:bookmarks-changed',
+      refreshReadLater
+    );
+
+    return () => {
+      requestNumber++;
+
+      window.removeEventListener(
+        'lighthouse:bookmarks-changed',
+        refreshReadLater
+      );
+    };
   });
 </script>
 
@@ -225,7 +253,7 @@
   }
 
   .read-later-heading a {
-    color: #f472b6;
+    color: #67e8f9;
     font-size: 12px;
     text-decoration: none;
   }
@@ -295,7 +323,7 @@
   }
 
   .read-later-title:hover {
-    color: #f472b6;
+    color: #67e8f9;
   }
 
   .read-later-error {

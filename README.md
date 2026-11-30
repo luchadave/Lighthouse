@@ -6,7 +6,7 @@
 
 **A personal home for the Fediverse and RSS.**
 
-Lighthouse is a lightweight, self-hosted web application that brings a Fediverse timeline and RSS feed reading together in one interface.
+Lighthouse is a lightweight, self-hosted web application that brings Fediverse conversations, curated community timelines, photography discovery and RSS reading together in one interface.
 
 I built it primarily for myself, concentrating on the features I use rather than trying to make a comprehensive social networking client or feed reader. I love RSS and feed readers: they're a way to follow the web directly, without having an algorithm choose what matters. Lighthouse puts that reading alongside the Fediverse conversations I follow.
 
@@ -21,6 +21,10 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 ### Fediverse home
 
 ![Lighthouse Fediverse home timeline](docs/screenshots/home.jpg)
+
+### Discovery
+
+![Lighthouse Discovery timeline](docs/screenshots/discovery.jpg)
 
 ### RSS articles
 
@@ -40,11 +44,7 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 
 ### Photography
 
-![Lighthouse Photography discovery](docs/screenshots/photography.png)
-
-### Videos
-
-![Lighthouse Loops video discovery](docs/screenshots/videos.png)
+![Lighthouse Photography discovery](docs/screenshots/photography.jpg)
 
 ## Features
 
@@ -57,6 +57,25 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 - Composing posts and interacting with posts
 - Images, video, polls and bookmarks
 - Basic account search and follow controls
+- Compact post cards with relative timestamps and original post links
+- Replies, quote posts, favourites, reposts and sanitised link copying
+
+### Discovery
+
+- Browse public local timelines from five curated Fediverse servers:
+  - [The Canadian](https://thecanadian.social)
+  - [Mastodon Australia](https://mastodon.au)
+  - [Fosstodon](https://fosstodon.org)
+  - [InfoSec Exchange](https://infosec.exchange)
+  - [Bookstodon](https://bookstodon.com)
+- Independent server timelines with remembered server selection
+- Manual refresh, automatic refresh and pagination
+- Federated profile previews and follow controls through Hollo
+- Replies, quote posts, favourites, reposts and bookmarks
+- Persistent interaction states
+- Content warnings and sensitive media controls
+- Sanitised post link copying
+- Server-side timeline caching
 
 ### RSS
 
@@ -74,19 +93,12 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 - Favourite and repost photographs
 - Save photographs to Read Later
 
-### Videos
-
-- Discover public Loops videos across Nature, Travel, Music and Funny hashtags
-- Watch videos in an integrated player with standard playback controls
-- Preview creator profiles and follow accounts through Hollo
-- Favourite and repost videos through Hollo
-- Save videos to Read Later
-- No separate Loops account required
-
 ### Together
 
-- One responsive interface for the Fediverse, RSS, photography and video discovery
-- A shared Read Later view for Fediverse bookmarks, RSS articles, photographs and videos
+- One responsive interface for the Fediverse, community discovery, photography and RSS
+- A shared Read Later view for Fediverse bookmarks, RSS articles and photographs
+- Live Read Later sidebar updates when bookmarking Discovery posts or removing saved items
+- Consistent post card layouts across Fediverse and Discovery timelines
 
 ## Article sharing and link sanitization
 
@@ -103,7 +115,7 @@ You can edit the draft before publishing. Nothing is posted automatically.
 Lighthouse automatically removes common tracking parameters from URLs when:
 
 - Sharing an RSS article to the Fediverse composer.
-- Copying a Fediverse post link.
+- Copying a post link from the Fediverse or Discovery timelines.
 
 The sanitizer removes known tracking identifiers such as `utm_*`, `fbclid`, `gclid`, and `msclkid`, while preserving other query parameters that may be necessary for the link to work.
 
@@ -111,7 +123,7 @@ The original RSS article URL remains unchanged. This is a conservative tracking-
 
 ## Appearance
 
-Lighthouse uses my **Noctiluna colour scheme**: near-black backgrounds, dark surfaces, off-white text, and distinct accents for each section—pink for the Fediverse, muted gold for RSS, purple for Photography, and cyan for Videos.
+Lighthouse uses my **Noctiluna colour scheme**: near-black backgrounds, dark surfaces, off-white text, and distinct accents for each section—pink for the Fediverse, muted sage green for Discovery, purple for Photography, muted gold for RSS, and cyan for Read Later.
 
 - [Noctiluna colour scheme](https://github.com/luchadave/noctiluna-colourscheme)
 
@@ -127,7 +139,7 @@ Lighthouse has been developed and tested with **Hollo**. Compatibility with othe
 
 ## Local development
 
-Clone the Lighthouse repository once it is published, then install dependencies:
+Clone the Lighthouse repository, then install dependencies:
 
 ```bash
 npm ci
