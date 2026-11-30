@@ -127,7 +127,7 @@ export const GET: RequestHandler = async ({
     const response = await globalThis.fetch(endpoint, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'Lighthouse/1.2.0'
+        'User-Agent': 'Lighthouse/1.3.0'
       },
       signal: AbortSignal.timeout(15_000),
       redirect: 'error',
