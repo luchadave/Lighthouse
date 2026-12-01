@@ -23,6 +23,16 @@ export const DISCOVERY_SERVERS = [
     id: 'bookstodon',
     label: 'Bookstodon',
     domain: 'bookstodon.com'
+  },
+  {
+    id: 'polymaths',
+    label: 'Polymaths',
+    domain: 'polymaths.social'
+  },
+  {
+    id: 'hachyderm',
+    label: 'Hachyderm',
+    domain: 'hachyderm.io'
   }
 ] as const;
 
