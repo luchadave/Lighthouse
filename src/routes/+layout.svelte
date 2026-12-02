@@ -6,6 +6,7 @@
   import LighthouseSidebar from '#lib/components/lighthouse/LighthouseSidebar.svelte';
   import ProfileSummary from '#lib/components/lighthouse/ProfileSummary.svelte';
   import ReadLaterPanel from '#lib/components/lighthouse/ReadLaterPanel.svelte';
+  import WorldWatch from '#lib/components/lighthouse/WorldWatch.svelte';
   import { notificationState } from '#lib/state/notifications.svelte.js';
 
   let { data, children }: LayoutProps = $props();
@@ -34,6 +35,7 @@
     <aside class="lighthouse-right">
       <ProfileSummary account={data.account} />
       <ReadLaterPanel />
+      <WorldWatch />
     </aside>
 </div>
 
