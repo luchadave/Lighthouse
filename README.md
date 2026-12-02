@@ -6,7 +6,7 @@
 
 **A personal home for the Fediverse and RSS.**
 
-Lighthouse is a lightweight, self-hosted web application that brings Fediverse conversations, curated community timelines, photography discovery and RSS reading together in one interface.
+Lighthouse is a lightweight, self-hosted web application that brings Fediverse conversations, curated community timelines, photography discovery, international news and RSS reading together in one interface.
 
 I built it primarily for myself, concentrating on the features I use rather than trying to make a comprehensive social networking client or feed reader. I love RSS and feed readers: they're a way to follow the web directly, without having an algorithm choose what matters. Lighthouse puts that reading alongside the Fediverse conversations I follow.
 
@@ -20,7 +20,7 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 
 ### Fediverse home
 
-![Lighthouse Fediverse home timeline](docs/screenshots/home.jpg)
+![Lighthouse home timeline with World Watch sidebar](docs/screenshots/home.jpg)
 
 ### Discovery
 
@@ -92,6 +92,16 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 - Preview photographer profiles and follow accounts through Hollo
 - Favourite and repost photographs
 - Save photographs to Read Later
+
+### World Watch
+
+A compact news sidebar covering geopolitics, conflict and defence, and cybersecurity.
+
+- Five selected RSS sources: BBC World, Defense One, The Record, BleepingComputer and International Crisis Group
+- Three headlines, with one selected from each coverage category
+- Server-side caching with a 15-minute refresh interval
+- Cached headline fallback when individual feeds are unavailable
+- Direct article links, sanitised link copying and sharing to the Fediverse composer
 
 ### Together
 
