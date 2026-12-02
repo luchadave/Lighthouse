@@ -88,7 +88,7 @@
       <Globe2 size={17} strokeWidth={1.8} />
       <h2>World Watch</h2>
     </div>
-    <span class="provider">GDELT</span>
+    <span class="provider">RSS</span>
   </header>
 
   <p class="description">Geopolitics · Conflict · Cybersecurity</p>
@@ -151,7 +151,7 @@
   {/if}
 
   <footer>
-    <span>News coverage via GDELT</span>
+    <span>Reporting from selected sources</span>
     {#if unavailable && articles.length > 0}
       <span>Cached results</span>
     {/if}
