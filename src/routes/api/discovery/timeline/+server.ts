@@ -1,3 +1,4 @@
+import { version as APP_VERSION } from '../../../../../package.json';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
@@ -127,7 +128,7 @@ export const GET: RequestHandler = async ({
     const response = await globalThis.fetch(endpoint, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'Lighthouse/1.3.0'
+        'User-Agent': `Lighthouse/${APP_VERSION}`
       },
       signal: AbortSignal.timeout(15_000),
       redirect: 'error',

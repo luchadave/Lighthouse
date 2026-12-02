@@ -41,7 +41,7 @@ import { notificationState } from '#lib/state/notifications.svelte.js';
 
   let { data } = $props();
 
-  const APP_VERSION = '1.0.0';
+  import { version as APP_VERSION } from '../../package.json';
 
   type MediaAttachment = {
   id: string;

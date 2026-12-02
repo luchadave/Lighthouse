@@ -34,7 +34,7 @@
     onNavigate
   }: Props = $props();
 
-  const APP_VERSION = '1.3.0';
+  import { version as APP_VERSION } from '../../../../package.json';
 
   let accountMenuOpen = $state(false);
 
