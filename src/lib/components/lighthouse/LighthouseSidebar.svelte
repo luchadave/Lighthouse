@@ -10,7 +10,8 @@
     Newspaper,
     Rss,
     Camera,
-    Compass
+    Compass,
+    BookOpen
   } from '@lucide/svelte';
 
   type Account = {
@@ -132,8 +133,6 @@
   </a>
 </nav>
 
-<div class="sidebar-section-divider"></div>
-
 <nav class="navigation photography-nav" aria-label="Photography">
   <a class="nav-item" href="/photography">
     <span class="nav-icon">
@@ -142,8 +141,6 @@
     <span>Photography</span>
   </a>
 </nav>
-
-<div class="sidebar-section-divider"></div>
 
 <nav class="navigation feeds-nav" aria-label="RSS reading">
   <a class="nav-item" href="/reading/articles">
@@ -161,14 +158,26 @@
   </a>
 </nav>
 
-<div class="sidebar-section-divider"></div>
-
 <nav class="navigation saved-nav" aria-label="Saved items">
   <a class="nav-item" href="/reading/saved">
     <span class="nav-icon">
       <Bookmark size={21} strokeWidth={1.8} />
     </span>
     <span>Read Later</span>
+  </a>
+</nav>
+
+
+<div class="daily-light-separator">
+  <div class="sidebar-section-divider"></div>
+</div>
+
+<nav class="navigation daily-light-nav" aria-label="Daily Light">
+  <a class="nav-item" href="/daily-light">
+    <span class="nav-icon">
+      <BookOpen size={21} strokeWidth={1.8} />
+    </span>
+    <span>Daily Light</span>
   </a>
 </nav>
 
@@ -661,6 +670,23 @@ margin-bottom: 8px;
       margin: 4px 16px;
     }
 
+  }
+
+
+  /* Separate Daily Light from the social and RSS sections */
+  .daily-light-separator {
+    padding-top: 12px;
+    padding-bottom: 6px;
+  }
+
+
+  /* Daily Light — distinct purple accent */
+  .sidebar .daily-light-nav .nav-icon {
+    color: #c084fc;
+  }
+
+  .sidebar .daily-light-nav .nav-item:hover {
+    background: #251b30;
   }
 
 </style>

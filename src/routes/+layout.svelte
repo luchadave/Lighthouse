@@ -21,7 +21,7 @@
   <link rel="icon" href={favicon} />
 </svelte:head>
 
-<div class="lighthouse-shell">
+<div class="lighthouse-shell" class:daily-light-layout={page.url.pathname.startsWith("/daily-light")}>
     <LighthouseSidebar
   account={data.account}
   activeNav=""
@@ -105,4 +105,26 @@
       padding: 0 14px 25px;
     }
   }
+
+  /* Dedicated reading layout for Daily Light */
+  .lighthouse-shell.daily-light-layout {
+    grid-template-columns: 252px minmax(0, 1fr);
+  }
+
+  .daily-light-layout .lighthouse-right {
+    display: none;
+  }
+
+  @media (max-width: 900px) and (min-width: 651px) {
+    .lighthouse-shell.daily-light-layout {
+      grid-template-columns: 210px minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 650px) {
+    .lighthouse-shell.daily-light-layout {
+      display: block;
+    }
+  }
+
 </style>

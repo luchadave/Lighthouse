@@ -6,7 +6,7 @@
 
 **A personal home for the Fediverse and RSS.**
 
-Lighthouse is a lightweight, self-hosted web application that brings Fediverse conversations, curated community timelines, photography discovery, international news and RSS reading together in one interface.
+Lighthouse is a lightweight, self-hosted web application that brings Fediverse conversations, curated community timelines, photography discovery, international news, RSS reading and Daily Light together in one interface.
 
 I built it primarily for myself, concentrating on the features I use rather than trying to make a comprehensive social networking client or feed reader. I love RSS and feed readers: they're a way to follow the web directly, without having an algorithm choose what matters. Lighthouse puts that reading alongside the Fediverse conversations I follow.
 
@@ -45,6 +45,10 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 ### Photography
 
 ![Lighthouse Photography discovery](docs/screenshots/photography.jpg)
+
+### Daily Light
+
+![Daily Light — Morning and Evening Prayer](docs/screenshots/daily-light.jpg)
 
 ## Features
 
@@ -97,11 +101,60 @@ https://github.com/user-attachments/assets/edb45bc1-a011-4400-af5e-0b875a75c2e6
 
 A compact news sidebar covering geopolitics, conflict and defence, and cybersecurity.
 
-- Five selected RSS sources: BBC World, Defense One, The Record, BleepingComputer and International Crisis Group
+- Eight selected RSS sources: BBC World, Defense One, The Record, BleepingComputer, International Crisis Group, OCCRP, Krebs on Security and CBC World
 - Three headlines, with one selected from each coverage category
 - Server-side caching with a 15-minute refresh interval
 - Cached headline fallback when individual feeds are unavailable
 - Direct article links, sanitised link copying and sharing to the Fediverse composer
+
+### Daily Light
+
+A dedicated, distraction-free Scripture reading page based on the
+**1979 Book of Common Prayer Daily Office Lectionary**.
+
+- Two-year lectionary cycle (Year One and Year Two)
+- Automatic calculation of the liturgical calendar, including Advent,
+  Christmas, Epiphany, Lent, Easter, Pentecost and Ordinary Time
+- Morning and Evening Prayer with appointed Psalms and Scripture lessons
+- Previous and next-day navigation
+- Separate Morning and Evening lessons for special observances
+- Scripture retrieval through [Nehr](https://github.com/luchadave/nehr),
+  using the Christian Standard Bible (CSB)
+- On-demand Scripture reading in a dedicated panel
+- Source Serif 4 typography for Scripture
+- A separate sidebar section with its own purple accent
+
+The underlying lectionary retains the Prayer Book's Proper numbering,
+although the interface displays these as weeks of Ordinary Time.
+
+Only readings from the 66-book Protestant canon are displayed.
+Apocryphal readings are omitted rather than replaced with alternatives.
+
+#### Scripture limitations
+
+Nehr supports a maximum of **25 verses per embedded passage** and
+**5 verses per popup**. Daily Light therefore enables *Read passage*
+only for supported single-chapter references within that limit.
+
+Full-chapter Psalms without explicit verse ranges, longer readings,
+cross-chapter passages and compound references remain visible as
+references without automatic Scripture expansion.
+
+Readings are retrieved on demand, not automatically loaded or silently
+truncated. This also helps conserve API.Bible's request allowance.
+
+Scripture text is provided through Nehr and
+[API.Bible](https://api.bible). The interface displays the returned CSB
+copyright and attribution and reports visible passage views using
+API.Bible's FUMS mechanism.
+
+Christian Standard Bible® and CSB® are federally registered trademarks
+of Holman Bible Publishers. All rights reserved. bhpublishinggroup.com
+
+The lectionary data is derived from
+[Reuben Lillie's Daily Office project](https://github.com/reubenlillie/daily-office),
+distributed under the MIT License. Its licence and attribution are
+retained in `src/lib/data/lectionary/`.
 
 ### Together
 
@@ -133,7 +186,7 @@ The original RSS article URL remains unchanged. This is a conservative tracking-
 
 ## Appearance
 
-Lighthouse uses my **Noctiluna colour scheme**: near-black backgrounds, dark surfaces, off-white text, and distinct accents for each section—pink for the Fediverse, muted sage green for Discovery, purple for Photography, muted gold for RSS, and cyan for Read Later.
+Lighthouse uses my **Noctiluna colour scheme**: near-black backgrounds, dark surfaces, off-white text, and distinct accents for each section—pink for the Fediverse, muted sage green for Discovery, purple for Photography, muted gold for RSS, cyan for Read Later, and soft purple for Daily Light.
 
 - [Noctiluna colour scheme](https://github.com/luchadave/noctiluna-colourscheme)
 
