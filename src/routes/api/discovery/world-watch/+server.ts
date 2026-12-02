@@ -43,6 +43,21 @@ const FEEDS: Feed[] = [
     name: 'BleepingComputer',
     url: 'https://www.bleepingcomputer.com/feed/',
     category: 'cybersecurity'
+  },
+  {
+    name: 'OCCRP',
+    url: 'https://www.occrp.org/en/feed',
+    category: 'geopolitics'
+  },
+  {
+    name: 'Krebs on Security',
+    url: 'https://krebsonsecurity.com/feed/',
+    category: 'cybersecurity'
+  },
+  {
+    name: 'CBC News — World',
+    url: 'https://www.cbc.ca/webfeed/rss/rss-world',
+    category: 'geopolitics'
   }
 ];
 
